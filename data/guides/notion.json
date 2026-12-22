@@ -1,0 +1,319 @@
+{
+  "app_name": "Notion",
+  "supports_oauth": "yes",
+  "summary": "Notion supports OAuth 2.0 via OAuth integrations created in the Developer portal. Outside users can connect immediately once you configure your client credentials, redirect URI, and choose the Any workspace installation scope—no Marketplace review is required. Listing on the Notion Marketplace is optional and takes 5-10 business days to review.",
+  "difficulty": "easy",
+  "difficulty_reason": "You can create an OAuth integration, copy credentials, and let outside users connect right away without waiting for app review. Only optional Marketplace listing requires a review.",
+  "hands_on_time": "1-2 hours (estimate)",
+  "approval_wait": {
+    "text": "No approval wait is needed to let users connect via OAuth. If you optionally submit a listing to the Notion Marketplace, expect to hear back within 5-10 business days via email.",
+    "source_id": "S4",
+    "quotes": [
+      "After submission, expect to hear back from our team within 5-10 business days via email.",
+      "Public connections work independently of Marketplace listings. Listing on the Marketplace is optional and helps your connection reach a wider audience, but your connection can be used via its OAuth flow without being listed."
+    ],
+    "label": "sourced"
+  },
+  "cost": {
+    "text": "Not stated in the sources.",
+    "source_id": "",
+    "quotes": [],
+    "label": "unverified"
+  },
+  "review_required": {
+    "text": "No review is required before outside users can connect. Choose the Any workspace installation scope when creating the integration, configure your client credentials and redirect URI, and users can authorize immediately. Marketplace submission and review are optional.",
+    "source_id": "S3",
+    "quotes": [
+      "Both scoped OAuth integrations and public integrations use this flow. You can start authorization as soon as you configure the integration’s client credentials and redirect URI; Marketplace submission or review is not required."
+    ],
+    "label": "sourced"
+  },
+  "requirements": [
+    {
+      "text": "Create the integration in the Notion Developer portal and pick its installation scope (Any workspace for outside users, or selected workspaces for internal use).",
+      "source_id": "S3",
+      "quotes": [
+        "Navigate to the [Developer portal](https://app.notion.com/developers/connections) and create a new OAuth integration.",
+        "either **Any workspace** or **Or select 1 or more workspaces**. This can't be changed after creation."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Provide at least one redirect URI under the OAuth configuration section.",
+      "source_id": "S3",
+      "quotes": [
+        "Fill out the form with your connection details, including your redirect URI(s) under the OAuth configuration section"
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Configure the Notion API endpoints manually from the docs, as no OAuth discovery document exists on Notion's domains.",
+      "source_id": "T1",
+      "quotes": [],
+      "label": "tested"
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "Installation scope cannot be changed after you create the integration. If you pick selected workspaces and later want outside users from any workspace, you must create a new integration.",
+      "source_id": "S7",
+      "quotes": [
+        "Installation scope cannot be changed after creation. If you later need to make the app available to any workspace, create a new integration."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Alternative app types: use an internal connection (static API token) for team-owned workspace automations where a single shared token is enough, or a personal access token (PAT) for scripts, CLI workflows, or tools acting only as you.",
+      "source_id": "S3",
+      "quotes": [
+        "Use a PAT when a script, CLI workflow, Worker, or trusted tool should act as you. Use an internal connection for team-owned workspace automations, or an OAuth integration when each user needs to authorize your app."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "After a user authorizes an OAuth integration, only that user can interact with it in their workspace. Multiple members in the same workspace must each authorize individually.",
+      "source_id": "S7",
+      "quotes": [
+        "After a user authorizes a OAuth integration, only that user can interact with the connection in their workspace. If multiple members in a workspace want to use the same OAuth integration, each user needs to complete the authorization flow individually."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "The page picker during OAuth only displays pages or databases to which the user has full access.",
+      "source_id": "S3",
+      "quotes": [
+        "The page picker only displays pages or databases to which a user has [full access](https://www.notion.com/help/sharing-and-permissions), because a user needs full access to a resource in order to be able to share it with a connection."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "If you call the REST API directly without the Notion JavaScript SDK, include both the Notion-Version and Content-Type headers alongside Authorization.",
+      "source_id": "S3",
+      "quotes": [
+        "If you are not using the [Notion SDK for JavaScript](https://github.com/makenotion/notion-sdk-js), also set the [`Notion-Version`](https://developers.notion.com/reference/versioning) and [`Content-type`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Type) headers in all of your requests"
+      ],
+      "label": "sourced"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Open the Notion Developer portal and create a new OAuth connection",
+      "detail": "Go to https://app.notion.com/developers/connections (or https://www.notion.so/my-integrations), sign in, and select New connection.",
+      "who": "you",
+      "source_id": "S7",
+      "quotes": [
+        "Go to [Developer connections](https://app.notion.com/developers/connections) in the Developer portal and select **New connection**."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Configure name, authentication method, redirect URI, and installation scope",
+      "detail": "Enter your connection name. Under Authentication method, choose OAuth and add your server's redirect URI(s). Under Installable in, choose Any workspace if outside users will connect (or select 1 or more workspaces for internal use only). This cannot be changed later. Click Create connection.",
+      "who": "you",
+      "source_id": "S7",
+      "quotes": [
+        "Enter the connection name. Under **Authentication method**, choose **OAuth**, and add your [redirect URIs](https://www.oauth.com/oauth2-servers/redirect-uris/). In **Installable in**, choose **Or select 1 or more workspaces** and select the workspaces. Then select **Create connection**."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Select capabilities and copy OAuth credentials",
+      "detail": "On the Configuration tab, choose the capabilities your app needs, then copy your OAuth client ID, OAuth client secret, and the provided authorization URL into your server environment variables.",
+      "who": "you",
+      "source_id": "S7",
+      "quotes": [
+        "Choose the [capabilities](https://developers.notion.com/reference/capabilities.md) your app needs on the **Configuration** tab. Then copy your **OAuth client ID** and **OAuth client secret** from the same tab."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Build the authorization redirect URL",
+      "detail": "The URL begins with https://api.notion.com/v1/oauth/authorize and has the following parameters: client_id, redirect_uri, response_type, owner, state.",
+      "who": "agent",
+      "source_id": "S3",
+      "quotes": [
+        "The URL begins with `https://api.notion.com/v1/oauth/authorize` and has the following parameters:"
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Handle the OAuth callback and error cases",
+      "detail": "On your redirect URI endpoint, read the code query parameter when the user clicks Allow access, or handle the error query parameter (such as access_denied) if the user cancels or denies access.",
+      "who": "agent",
+      "source_id": "S3",
+      "quotes": [
+        "If the user clicks `Allow access`, they are then redirected to the `redirect_uri` with a temporary authorization `code`. If the user denies access, they are redirected to the `redirect_uri` with an `error` query parameter."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Exchange the authorization code for an access token",
+      "detail": "Send a POST request to https://api.notion.com/v1/oauth/token authenticated with HTTP Basic Authentication using your CLIENT_ID and client secret, and store the returned access token securely.",
+      "who": "agent",
+      "source_id": "S8",
+      "quotes": [
+        "Next, send the `code` as part of a `POST` request to Notion’s token endpoint: [https://api.notion.com/v1/oauth/token](https://api.notion.com/v1/oauth/token).",
+        "The request is authorized using HTTP Basic Authentication."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Implement rate-limit retry handling",
+      "detail": "Connections should handle HTTP 429 and 529 responses and respect the Retry-After response header. Business and Enterprise workspaces allow 600 requests per minute; all other plans allow 180 requests per minute.",
+      "who": "agent",
+      "source_id": "S5",
+      "quotes": [
+        "Business and Enterprise | 600 requests per minute (an average of 10 per second)",
+        "All other plans | 180 requests per minute (an average of 3 per second)",
+        "Connections should handle HTTP 429 and 529 responses and respect the `Retry-After` response header."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Optional: submit a Notion Marketplace listing",
+      "detail": "If you want your Any workspace public connection listed in the Notion Marketplace for discovery, open Listings > Connections, click Start a new connection listing under Drafts, fill in the name, description, category, tags, images, and logo, save as draft, and submit for review.",
+      "who": "you",
+      "source_id": "S4",
+      "quotes": [
+        "In the **Listings** section of the sidebar, select **Connections**.",
+        "Under **Drafts**, click **Start a new connection listing**.",
+        "Submit your listing for review by the Notion team."
+      ],
+      "label": "sourced"
+    }
+  ],
+  "blockers": [
+    {
+      "problem": "Selected the wrong installation scope during creation (e.g., specific workspaces instead of Any workspace).",
+      "what_to_do": "Installation scope cannot be edited after creation. Create a new OAuth integration with the Any workspace scope and update your app's client ID and secret.",
+      "source_id": "S7",
+      "quotes": [
+        "Installation scope cannot be changed after creation. If you later need to make the app available to any workspace, create a new integration."
+      ],
+      "label": "sourced"
+    },
+    {
+      "problem": "API requests return HTTP 429 with rate_limit_reason set to public_api_request_blocked.",
+      "what_to_do": "Do not retry; the connection's API access has been restricted. Contact Notion support.",
+      "source_id": "S5",
+      "quotes": [
+        "`public_api_request_blocked` | This connection's API access has been restricted. Retrying won't help. Contact Notion support."
+      ],
+      "label": "sourced"
+    },
+    {
+      "problem": "User clicks Allow access in the prompt, but the token exchange does not complete.",
+      "what_to_do": "Ensure your callback reliably completes the POST to /v1/oauth/token; otherwise the connection will not have access to the selected pages.",
+      "source_id": "S3",
+      "quotes": [
+        "If the user clicks `Allow access` and the rest of the auth flow is not completed, the connection will *not* have access to the pages that were selected."
+      ],
+      "label": "sourced"
+    },
+    {
+      "problem": "A user cancels or denies authorization during the OAuth flow.",
+      "what_to_do": "If the user denies access, they are redirected to the redirect_uri with an error query parameter.",
+      "source_id": "S3",
+      "quotes": [
+        "If the user denies access, they are redirected to the `redirect_uri` with an `error` query parameter."
+      ],
+      "label": "sourced"
+    }
+  ],
+  "next_action": "Open https://app.notion.com/developers/connections, click New connection, select OAuth, choose Any workspace for installation scope, and copy your OAuth client ID and client secret.",
+  "open_questions": [
+    "Does Notion issue refresh tokens or do standard OAuth access tokens expire?",
+    "Are there any costs or paid plan requirements for creating or publishing a Notion OAuth integration?"
+  ],
+  "corrections": [
+    {
+      "about": "Build the authorization redirect URL",
+      "before": "Send users to https://api.notion.com/v1/oauth/authorize with query parameters client_id, redirect_uri, response_type=code, owner=user, and a random state value to protect against CSRF.",
+      "after": "The URL begins with https://api.notion.com/v1/oauth/authorize and has the following parameters: client_id, redirect_uri, response_type, owner, state."
+    },
+    {
+      "about": "Implement rate-limit retry handling",
+      "before": "Handle HTTP 429 (rate_limited) and 529 (service_overload) responses by waiting for the Retry-After header duration before retrying, with exponential backoff and jitter. Business and Enterprise workspaces allow 600 requests/minute per connection; other plans allow 180 requests/minute.",
+      "after": "Connections should handle HTTP 429 and 529 responses and respect the Retry-After response header. Business and Enterprise workspaces allow 600 requests per minute; all other plans allow 180 requests per minute."
+    },
+    {
+      "about": "A user cancels or denies authorization during the OAuth flow.",
+      "before": "Detect the error query parameter (for example error=access_denied) on your redirect URI and show a clear message letting the user retry.",
+      "after": "If the user denies access, they are redirected to the redirect_uri with an error query parameter."
+    }
+  ],
+  "slug": "notion",
+  "query": "Notion",
+  "generated_at": "2026-12-22T17:27:19.647Z",
+  "model": "gemini-4-helium",
+  "tests": [
+    {
+      "id": "T1",
+      "url": "https://api.notion.com/.well-known/oauth-authorization-server",
+      "result": "No OAuth discovery data found on api.notion.com, notion.so, developers.notion.com, www.notion.so. Endpoints must be taken from the docs."
+    },
+    {
+      "id": "T2",
+      "url": "https://www.notion.so/my-integrations",
+      "result": "The developer portal link loads without signing in."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://developers.notion.com/guides/mcp/enterprise-managed-authorization",
+      "title": "Enterprise-managed authorization for Notion MCP",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S2",
+      "url": "https://developers.notion.com/workers/guides/oauth",
+      "title": "OAuth - Notion Docs",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S3",
+      "url": "https://developers.notion.com/guides/authorization/overview.md",
+      "title": "https://developers.notion.com/guides/authorization/overview.md",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S4",
+      "url": "https://developers.notion.com/guides/get-started/publishing-integrations-to-notions-integration-gallery",
+      "title": "List on the Marketplace - Notion Docs",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S5",
+      "url": "https://developers.notion.com/reference/request-limits.md",
+      "title": "https://developers.notion.com/reference/request-limits.md",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S6",
+      "url": "https://developers.notion.com/guides/get-started/authorization.md",
+      "title": "https://developers.notion.com/guides/get-started/authorization.md",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S7",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview.md",
+      "title": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview.md",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S8",
+      "url": "https://developers.notion.com/docs/authorization",
+      "title": "Notion API authorization",
+      "official": true,
+      "depth": "full page"
+    }
+  ]
+}

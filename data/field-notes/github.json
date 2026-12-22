@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-22",
+  "reached": "a working sign-in, token and API call using a newly registered OAuth app.",
+  "observations": [
+    "Going from the blank form to a working API call took about 3 minutes. An agent filled in the form and ran the test; a person approved the registration, created the client secret and clicked Authorize.",
+    "The app was created instantly. No payment, review or approval step appeared.",
+    "The form has a Redirect URIs section that accepts up to 10 addresses, with an optional wildcard setting.",
+    "http://localhost was accepted as a redirect address, so you can test before you have a domain.",
+    "\"Expire user access tokens\" was already ticked. The token received expired in 28,800 seconds (8 hours), so plan to use refresh tokens.",
+    "A request using PKCE (S256) completed successfully.",
+    "The consent screen showed users that the app is not owned or operated by GitHub, was created less than a day ago and has fewer than 10 users.",
+    "Not tested: sign-in by someone other than the app's owner, organization accounts, refresh tokens and Marketplace listing."
+  ],
+  "facts": {
+    "approval_wait": "None to register the app and sign in with the owner's account: it worked immediately. Sign-in by other users was not tested.",
+    "review_required": "No review step appeared when registering the app or signing in with the owner's account. Marketplace listing is a separate process that was not tested.",
+    "cost": "Registering and testing the app was free. No payment was requested."
+  }
+}

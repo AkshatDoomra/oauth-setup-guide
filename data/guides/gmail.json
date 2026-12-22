@@ -1,0 +1,345 @@
+{
+  "app_name": "Gmail",
+  "supports_oauth": "yes",
+  "summary": "Gmail API uses OAuth 2.0 credentials configured in Google Cloud Console. Getting it working for yourself or test users is quick, and there is a dedicated checkbox for AI agent OAuth clients. Opening it to external users with sensitive or restricted Gmail scopes (like reading, composing, or modifying email) requires Google OAuth verification, and restricted scopes accessed from a server require an annual third-party security assessment (CASA).",
+  "difficulty": "hard",
+  "difficulty_reason": "Internal or test-mode setup is straightforward, but most useful Gmail scopes (reading, modifying, composing) are classified as Restricted and require full OAuth verification plus an annual third-party security assessment when accessed through a server.",
+  "hands_on_time": "1-2 hours (estimate)",
+  "approval_wait": {
+    "text": "6 weeks for restricted scopes, including the security assessment. 10 business days for sensitive scopes and 2-3 business days for brand verification. Google does not guarantee these times.",
+    "source_id": "S6",
+    "quotes": [
+      "Brand Verification | Ensure that an app accurately represents its identity and intent per the Google API policy by verifying the logo, display name, URLs, domain ownership, etc. | 2-3 Business days",
+      "Sensitive Scope Verification | Ensure that an app’s usage of sensitive scopes is not deceptive and in alignment with the appropriate use case, limited use, and minimum scope requirements, to protect user data per the Google API policy and the Additional Requirements for Specific API Scopes. | 10 Business days",
+      "Restricted Scope Verification | Ensure that an app does not misuse user data obtained using restricted scopes per the Google API policy and the Additional Requirements for Specific API Scopes. An additional Security assessment is required to demonstrate a minimum level of capability in handling data securely and deleting user data upon user request. | 6 weeks"
+    ],
+    "label": "sourced"
+  },
+  "cost": {
+    "text": "Not stated in the sources. Note that apps accessing restricted scope data from or through a server must undergo an annual third-party security assessment by a Google-approved assessor, but the sources do not state its price.",
+    "source_id": "S3",
+    "quotes": [
+      "Every app that requests access to Google users' restricted data and has the ability to access data from or through a third-party server must go through a security assessment from Google-empanelled security assessors."
+    ],
+    "label": "sourced"
+  },
+  "review_required": {
+    "text": "Yes for external users requesting sensitive or restricted scopes. Internal apps (available only inside a Google Workspace Organization) do not need verification. External apps start in test mode and only work for added test users. Unverified apps requesting sensitive or restricted scopes show an unverified app screen and are capped at 100 new users over the lifetime of the project. Non-sensitive scopes do not require mandatory verification unless you want to display your app name and logo (brand verification).",
+    "source_id": "S6",
+    "quotes": [
+      "To protect users and Google systems from abuse, unverified apps that are accessing restricted or sensitive scopes have a 100 new-user cap restriction.",
+      "Please note the user cap applies over the entire lifetime of the project, and it cannot be reset or changed.",
+      "If your app is only for your organization or Google Workspace domain, you can mark it as internal-only in the OAuth consent screen configuration"
+    ],
+    "label": "sourced"
+  },
+  "requirements": [
+    {
+      "text": "A Google Cloud project and a Google account with Gmail enabled.",
+      "source_id": "S2",
+      "quotes": [
+        "A Google Cloud project.",
+        "A Google account with Gmail enabled."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "A publicly accessible homepage and a privacy policy hosted on the same domain, disclosing how Google user data is accessed, used, stored, or shared and complying with the Limited Use requirements.",
+      "source_id": "S3",
+      "quotes": [
+        "Your home page must be publicly accessible, and not just accessible to your site's logged-in users.",
+        "The privacy policy must be visible to users, hosted within the same domain as your application's home page, and linked to on the OAuth consent screen of the Google API Console."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Verified ownership of your project's authorized domains in Google Search Console before brand verification.",
+      "source_id": "S3",
+      "quotes": [
+        "Verify ownership of your project's authorized domains within the Google Search Console. Use a Google Account that's associated with your API Console project as an Owner or an Editor."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "An unlisted YouTube demo video showing how your app uses each requested sensitive or restricted scope (for verification).",
+      "source_id": "S4",
+      "quotes": [
+        "Create a screen recording demonstrating how your application uses each requested OAuth scope.",
+        "Once recorded, upload the screen recording to YouTube as an unlisted video to YouTube."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Annual CASA third-party security assessment from a Google-approved assessor if your app requests restricted scopes and accesses data from or through a server.",
+      "source_id": "S3",
+      "quotes": [
+        "To standardize our security assessment we use the App Defense Alliance and the cloud application security assessment framework (CASA).",
+        "apps must be reverified for compliance and complete a security assessment at least every 12 months after your assessor's Letter of Assessment (LOA) approval date."
+      ],
+      "label": "sourced"
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "AI agent OAuth client setting cannot be changed after creation. If your app supports both AI agent workflows and standard user features, create separate OAuth clients for each.",
+      "source_id": "S2",
+      "quotes": [
+        "If your app is an AI agent that takes actions on behalf of users, select Use this client for an AI-powered agent. If your app supports both AI agent workflows and standard user features, create separate OAuth clients for each. You can't change this setting after you create the client."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Most common Gmail scopes (gmail.readonly, gmail.compose, gmail.modify, gmail.metadata, https://mail.google.com/) are Restricted. Only gmail.labels and add-on scopes are Non-sensitive; gmail.send is Sensitive.",
+      "source_id": "S5",
+      "quotes": [
+        "https://www.googleapis.com/auth/gmail.send | Send email on your behalf.",
+        "https://www.googleapis.com/auth/gmail.readonly | View your email messages and settings.",
+        "https://www.googleapis.com/auth/gmail.modify | Read, compose, and send emails from your Gmail account."
+      ],
+      "label": "cited"
+    },
+    {
+      "text": "Google User Data cannot be used to train or improve foundational or frontier AI models. It may only be used for a personalized model to execute a user-facing feature or user-directed use case.",
+      "source_id": "S6",
+      "quotes": [
+        "Google User Data may not be used to train or improve foundational or frontier models or be stored in conjunction with such models.",
+        "In the context of AI/ML this means Google User Data must be used only for a personalized model to execute a user-facing feature or the user-directed appropriate use case."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "From the Credentials page, click Create credentials > OAuth client ID to create your OAuth 2.0 credentials or Create credentials > Service account key to create a service account.",
+      "source_id": "S1",
+      "quotes": [
+        "From the Credentials page, click **Create credentials > OAuth client ID** to create your OAuth 2.0 credentials or **Create credentials > Service account key** to create a service account."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Google does not advertise dynamic client registration in its OAuth discovery metadata, so you must manually register an OAuth client in Google Cloud Console.",
+      "source_id": "T1",
+      "quotes": [],
+      "label": "tested"
+    },
+    {
+      "text": "The developer console requires a human to log in.",
+      "source_id": "T2",
+      "quotes": [],
+      "label": "tested"
+    },
+    {
+      "text": "If you use IMAP/SMTP with https://mail.google.com/, you must still go through restricted scope verification and may be told to migrate to Gmail API with narrower scopes (such as gmail.send for sending only).",
+      "source_id": "S6",
+      "quotes": [
+        "because IMAP and SMTP usage requires using https://mail.google.com/, you will need to submit your app for the restricted scope verification for this determination."
+      ],
+      "label": "sourced"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Sign in to Google Cloud Console and enable the Gmail API",
+      "detail": "Create or select a Google Cloud project in the Google Cloud Console, then enable the Gmail API for the project.",
+      "who": "you",
+      "source_id": "S2",
+      "quotes": [
+        "In the Google Cloud console, enable the Gmail API."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Configure the OAuth consent screen (Google Auth platform)",
+      "detail": "Go to Menu > Google Auth platform > Branding (click Get Started if not configured yet). Enter App name, User support email, and Contact Information email. Under Audience, select Internal (for Google Workspace org-only) or External (for outside users). Accept the Google API Services User Data Policy and click Create.",
+      "who": "you",
+      "source_id": "S2",
+      "quotes": [
+        "In the Google API Console, go to Menu menu > Google Auth platform > Branding.",
+        "Under App Information, in App name, enter a name for the app.",
+        "In the future, when you create an app for use outside of your Google Workspace organization, you must change the User type to External."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Create a Web application OAuth 2.0 Client ID",
+      "detail": "Go to Menu > Google Auth platform > Clients and click Create Client. Choose Application type > Web application. Enter a Name, and under Authorized redirect URIs click Add URI to enter your server callback URI. If building an AI agent, select Use this client for an AI-powered agent (cannot be changed later). Click Create and save the Client ID (and client secret for server-side flow).",
+      "who": "you",
+      "source_id": "S2",
+      "quotes": [
+        "In the Google Cloud Console, go to Menu menu > Google Auth platform > Clients.",
+        "Click Create Client.",
+        "Click Application type > Web application.",
+        "Server-side apps (Java, Python, and more)–Under Authorized redirect URIs, click Add URI. Then, enter an endpoint URI to which the OAuth 2.0 server can send responses."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Add test users and declare the narrowest scopes",
+      "detail": "In Google Auth platform > Data Access, click Add or remove scopes and declare only the narrowest Gmail scopes your app needs (e.g., gmail.labels, gmail.send, gmail.readonly, gmail.modify). While in test mode for an External app, add test user accounts so you can test before verification.",
+      "who": "you",
+      "source_id": "S8",
+      "quotes": [
+        "Use the Add or remove scopes button to declare all scopes requested by your app.",
+        "Only request the narrowest scopes that are needed for your app’s functionality.",
+        "In this step, add user accounts you want to use to test your app during active development and before submitting for verification."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Implement the server-side OAuth authorization code flow",
+      "detail": "Build the authorization URL pointing to https://accounts.google.com/o/oauth2/v2/auth with access_type=offline and your requested scopes (and PKCE S256 if used). Handle the redirect callback, exchange the one-time authorization code at https://oauth2.googleapis.com/token for an access token and refresh token, store the refresh token in your database, and handle HTTP 401 by re-prompting the user.",
+      "who": "agent",
+      "source_id": "",
+      "quotes": [],
+      "label": "unverified"
+    },
+    {
+      "title": "Prepare branding, domain verification, and privacy policy (for external launch)",
+      "detail": "Draft a public homepage and a privacy policy on the same domain complying with Google's Limited Use requirements (agent can draft the text). Verify ownership of your authorized domains in Google Search Console, and update Branding, Audience (set Publishing status to In production and User type to External), and Data Access in Google Cloud Console.",
+      "who": "both",
+      "source_id": "S3",
+      "quotes": [
+        "Verify ownership of your project's authorized domains within the Google Search Console.",
+        "The privacy policy must comply with the Google API Services User Data Policy and the Limited Use requirements for restricted scopes."
+      ],
+      "label": "cited"
+    },
+    {
+      "title": "Verify branding and submit for OAuth scope verification",
+      "detail": "In Google Auth platform > Branding, click Verify Branding and then Publish branding once Ready to publish. Next, go to the OAuth Verification Center, click Prepare for verification, upload your unlisted YouTube demo video link in Data Access, confirm the settings, and submit. If using restricted scopes from a server, complete the annual CASA security assessment with a Google-approved assessor.",
+      "who": "you",
+      "source_id": "S3",
+      "quotes": [
+        "Click the Verify Branding button to start the evaluation process.",
+        "Click the Publish branding button to make the new branding live.",
+        "If your app also requires verification for sensitive or restricted scopes, navigate to the OAuth Verification Center to track your Data access status and provide any additional information requested, such as a demonstration video."
+      ],
+      "label": "sourced"
+    }
+  ],
+  "blockers": [
+    {
+      "problem": "Users see the Unverified App Screen or 'Sign-in with Google temporarily disabled' after hitting the 100 new-user cap.",
+      "what_to_do": "Check your user cap under APIs & Services > OAuth Consent Screen > OAuth user cap. It cannot be reset or changed. Remove any unapproved sensitive/restricted scopes from your code, or add them in Cloud Console and complete OAuth verification before requesting them.",
+      "source_id": "S6",
+      "quotes": [
+        "Please note the user cap applies over the entire lifetime of the project, and it cannot be reset or changed.",
+        "Failure to get your app verified before making requests to sensitive or restricted scopes will result in your project's 100 new-user cap eventually getting exhausted and Google sign-in being disabled for your users."
+      ],
+      "label": "sourced"
+    },
+    {
+      "problem": "Internal user type option is missing in the OAuth consent screen.",
+      "what_to_do": "Go to IAM & admin > Settings and check if the project is inside a Google Workspace Organization. If not, migrate the project into an Organization or use External.",
+      "source_id": "S6",
+      "quotes": [
+        "If you don't see this option, then your project might not be part of an organization.",
+        "If the section is blank or doesn't exist, then your project needs to be migrated to an Organization."
+      ],
+      "label": "sourced"
+    },
+    {
+      "problem": "Verification rejected for requesting overly broad scopes or failing Limited Use policy.",
+      "what_to_do": "Switch to the narrowest scope that works (for example, gmail.send instead of https://mail.google.com/), update your privacy policy to include the Limited Use disclosure, remove unready OAuth clients from the project, and resubmit on the OAuth consent screen.",
+      "source_id": "S8",
+      "quotes": [
+        "If your requested scope goes beyond the usage needed, your verification request may be rejected or you will be directed to request a narrower scope to proceed with verification."
+      ],
+      "label": "cited"
+    },
+    {
+      "problem": "HTTP 401 when calling the Gmail API because a stored refresh token was revoked or became invalid.",
+      "what_to_do": "Catch HTTP 401 errors in your Gmail API client and redirect the user back to the authorization URL to re-authorize.",
+      "source_id": "S1",
+      "quotes": [
+        "If an error occurs, the code checks for an HTTP 401 status code, which you should handle by redirecting the user to the authorization URL."
+      ],
+      "label": "sourced"
+    }
+  ],
+  "next_action": "Log in to Google Cloud Console, enable the Gmail API on a new or existing project, and create a Web application OAuth 2.0 Client ID (checking 'Use this client for an AI-powered agent' if applicable).",
+  "open_questions": [
+    "What is the exact price range for the annual third-party CASA security assessment? (Not stated in the sources.)",
+    "Are there specific Gmail API rate limits or quotas before or after verification? (Not stated in the sources.)"
+  ],
+  "corrections": [
+    {
+      "about": "gotchas",
+      "before": "Alternative app type: Service accounts can be created under Create credentials > Service account key (for example, domain-wide delegation for Google Workspace admin use like gmail.settings.sharing). For standard user accounts, use an OAuth client ID.",
+      "after": "From the Credentials page, click Create credentials > OAuth client ID to create your OAuth 2.0 credentials or Create credentials > Service account key to create a service account."
+    }
+  ],
+  "slug": "gmail",
+  "query": "Gmail",
+  "generated_at": "2026-12-22T17:23:35.735Z",
+  "model": "gemini-4-helium",
+  "tests": [
+    {
+      "id": "T1",
+      "url": "https://accounts.google.com/.well-known/oauth-authorization-server",
+      "result": "Found OAuth discovery data: authorization endpoint https://accounts.google.com/o/oauth2/v2/auth; token endpoint https://oauth2.googleapis.com/token; does not advertise dynamic client registration; PKCE methods: plain, S256."
+    },
+    {
+      "id": "T2",
+      "url": "https://console.cloud.google.com/",
+      "result": "The developer portal link redirects to a sign-in page, so a human must log in here."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://developers.google.com/workspace/gmail/api/auth/web-server",
+      "title": "Implement server-side authorization | Gmail | Google for Developers",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S2",
+      "url": "https://developers.google.com/workspace/gmail/api/quickstart/js",
+      "title": "JavaScript quickstart  |  Gmail  |  Google for Developers",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S3",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification#personal-use",
+      "title": "Restricted scope verification | App verification to use Google Authorization APIs | Google for Developers",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S4",
+      "url": "https://developers.google.com/workspace/classroom/add-ons/developer-guides/review-process-overview",
+      "title": "Review process | Google Classroom | Google for Developers",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S5",
+      "url": "https://developers.google.com/gmail/api/auth/scopes#gmail-scopes",
+      "title": "Choose Gmail API scopes | Google for Developers",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S6",
+      "url": "https://support.google.com/cloud/answer/13463817?hl=en&amp%3Bref_topic=13460882",
+      "title": "Frequently Asked Questions - Google Cloud Platform Console Help",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S7",
+      "url": "https://support.google.com/cloud/answer/9110914/oauth-api-verification-faq?hl=en",
+      "title": "OAuth App Verification Help Center - Google Cloud Platform Console Help",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S8",
+      "url": "https://support.google.com/cloud/answer/13461325?sjid=5914074663867568260-NC",
+      "title": "Submitting your app for verification - Google Cloud Platform Console Help",
+      "official": true,
+      "depth": "full page"
+    }
+  ]
+}

@@ -1,0 +1,322 @@
+{
+  "app_name": "GitHub",
+  "supports_oauth": "yes",
+  "summary": "GitHub supports OAuth apps via the standard web application flow, though GitHub recommends building a GitHub App instead for fine-grained permissions and scalable rate limits. Outside users can connect to your OAuth app without a GitHub review; review is only required to list an app on GitHub Marketplace.",
+  "difficulty": "easy",
+  "difficulty_reason": "No GitHub review is needed to let outside users connect, and the web application flow uses standard authorization and token endpoints. You mainly need to handle scopes, token limits, and optional expiring tokens.",
+  "hands_on_time": "1-2 hours (estimate)",
+  "approval_wait": {
+    "text": "Not stated in the sources. No GitHub review is required for outside users to connect directly; a review only applies when listing on GitHub Marketplace.",
+    "source_id": "S8",
+    "quotes": [
+      "This article applies to publishing apps in GitHub Marketplace only.",
+      "Once you've completed your GitHub Marketplace listing, you can submit your listing for review from the Overview page."
+    ],
+    "label": "sourced"
+  },
+  "cost": {
+    "text": "Not stated in the sources.",
+    "source_id": "",
+    "quotes": [],
+    "label": "unverified"
+  },
+  "review_required": {
+    "text": "No GitHub review is required for people outside your organization to connect. Outside users can access your OAuth app immediately, so you must check organization membership yourself if you want to restrict it. Review is only required if you submit a listing to GitHub Marketplace. However, individual organizations with OAuth app access restrictions require an organization owner to approve your app before it can access their private resources.",
+    "source_id": "S6",
+    "quotes": [
+      "Your OAuth app can be accessed by users outside your organization or enterprise.",
+      "If you intend an app to be used only by members of your organization or enterprise, you should check the user's membership status when the user signs in to your app."
+    ],
+    "label": "sourced"
+  },
+  "requirements": [
+    {
+      "text": "A human must log in to GitHub Developer settings, as the portal link redirects to a sign-in page.",
+      "source_id": "T2",
+      "quotes": [],
+      "label": "tested"
+    },
+    {
+      "text": "Endpoints cannot be auto-discovered from well-known URLs and must be taken from GitHub documentation.",
+      "source_id": "T1",
+      "quotes": [],
+      "label": "tested"
+    },
+    {
+      "text": "Users must verify their email address before they can authorize an OAuth app.",
+      "source_id": "S3",
+      "quotes": [
+        "You must verify your email address before you can authorize an OAuth app."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Client secrets are required to exchange the authorization code for an access token in the web application flow and should be stored securely on the server.",
+      "source_id": "S6",
+      "quotes": [
+        "Client secrets are required to generate access tokens for your app, unless your app uses the device flow.",
+        "consider storing your client secret in a key vault, such as Azure Key Vault, or as an encrypted environment variable or secret on your server."
+      ],
+      "label": "sourced"
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "Consider building a GitHub App instead of an OAuth app. GitHub Apps use fine-grained permissions instead of scopes, give users more control over repository access, use short-lived installation access tokens, and have rate limits that scale with the number of repositories and organization users.",
+      "source_id": "S4",
+      "quotes": [
+        "Consider building a GitHub App instead of an OAuth app. GitHub Apps use fine-grained permissions instead of scopes, which give you more control over what your app can do."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Starting January 5, 2027, newly registered GitHub Apps and OAuth apps on GitHub.com will only support expiring user access tokens (8 hours for access tokens, 6 months for refresh tokens). You can opt in now by requesting the offline_access scope.",
+      "source_id": "S6",
+      "quotes": [
+        "Starting January 5, 2027, newly registered GitHub Apps and OAuth apps on GitHub.com will only support expiring user access tokens.",
+        "The access token expires after eight hours, and the refresh token expires after six months."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Users can edit or reduce the scopes they grant during or after authorization, so your app must handle reduced permissions gracefully.",
+      "source_id": "S4",
+      "quotes": [
+        "However, users can edit their scopes, effectively granting your application less access than you originally requested.",
+        "It's important to handle error cases where a user chooses to grant you less access than you originally requested."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Always identify users, repositories, and organizations by their durable numeric id from GET /user, not by usernames, slugs, or email addresses.",
+      "source_id": "S6",
+      "quotes": [
+        "To store users in your database correctly, always use the id of the user. This value will never change for the user or be used to point to a different user",
+        "Never use identifiers that can change over time, including user handles, organization slugs, or email addresses."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Do not enable the device flow unless you are building a CLI, IoT device, or headless system, because it does not require redirect URIs and can be abused for phishing.",
+      "source_id": "S6",
+      "quotes": [
+        "do not enable the device flow for your application unless you are using the app in a constrained environment (CLIs, IoT devices, or headless systems)."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Only enable wildcard matching for callback URLs if strictly necessary and you control all subdomains and paths, to avoid authorization code interception.",
+      "source_id": "S6",
+      "quotes": [
+        "Only enable wildcard matching if you absolutely need it and you are entirely certain that you control all possible subdomains and paths of the callback URL."
+      ],
+      "label": "sourced"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Sign in and open Developer settings",
+      "detail": "Click your profile picture in the upper-right corner of GitHub, click Settings, then click Developer settings in the left sidebar. Select OAuth Apps (or GitHub Apps if you choose that alternative).",
+      "who": "you",
+      "source_id": "S8",
+      "quotes": [
+        "In the upper-right corner of any page on GitHub, click your profile picture, then click Settings.",
+        "In the left sidebar, click Developer settings.",
+        "In the left sidebar, click either OAuth Apps or GitHub Apps"
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Register your app and copy credentials",
+      "detail": "Register your OAuth app in Developer settings, configure your Callback URL, and generate a client secret. Store the client ID and client secret securely on your server (for example, in an encrypted environment variable or key vault).",
+      "who": "you",
+      "source_id": "S6",
+      "quotes": [
+        "consider storing your client secret in a key vault, such as Azure Key Vault, or as an encrypted environment variable or secret on your server."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Build the authorization URL",
+      "detail": "Redirect users to https://github.com/login/oauth/authorize with client_id (required), redirect_uri, state (random string against forgery attacks), scope (space-separated with %20, minimal scopes only; add offline_access for expiring tokens), and PKCE parameters code_challenge and code_challenge_method=S256.",
+      "who": "agent",
+      "source_id": "S1",
+      "quotes": [
+        "Direct the user to this URL, and add any necessary query parameters from the following list of parameters: https://github.com/login/oauth/authorize.",
+        "When specified, the value should contain a random string to protect against forgery attacks",
+        "Must be S256 - the plain code challenge method is not supported."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Handle the callback and validate state",
+      "detail": "Receive the code and state query parameters at your Callback URL. Verify that the returned state matches the one you sent; abort the flow if it does not match.",
+      "who": "agent",
+      "source_id": "S1",
+      "quotes": [
+        "If the state parameter does not match the state parameter that you sent in the previous step, the request cannot be trusted, and the web application flow should be aborted."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Exchange the code for an access token",
+      "detail": "Make a POST request to https://github.com/login/oauth/access_token with client_id, client_secret, code, redirect_uri, and code_verifier (required if code_challenge was sent). Save access_token, and if present, expires_in (28800 seconds / 8 hours), refresh_token, and refresh_token_expires_in (15897600 seconds / 6 months). Encrypt stored tokens and keep refresh tokens separate from active access tokens.",
+      "who": "agent",
+      "source_id": "S1",
+      "quotes": [
+        "Exchange the code from the previous step for a user access token by making a POST request to this URL, along with the following query parameters: https://github.com/login/oauth/access_token"
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Call the GitHub API and verify user identity",
+      "detail": "Include Authorization: Bearer USER_ACCESS_TOKEN, Accept: application/vnd.github+json, and X-GitHub-Api-Version: 2026-03-10. Call GET /user and store the user's durable numeric id. If restricting access to specific organizations, check organization memberships on sign-in.",
+      "who": "agent",
+      "source_id": "S1",
+      "quotes": [
+        "Include the user access token in the Authorization header of an API request."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Optional: Create a GitHub Marketplace listing",
+      "detail": "Only needed if you want to list your app in GitHub Marketplace. On your app settings page in Developer settings, scroll to the Marketplace section, click List in Marketplace, complete the overview sections, accept the GitHub Marketplace Developer Agreement, and click Submit for review.",
+      "who": "you",
+      "source_id": "S8",
+      "quotes": [
+        "On the app settings landing page, scroll down to the Marketplace section and click List in Marketplace.",
+        "You'll need to read and accept the GitHub Marketplace Developer Agreement, and then you can click Submit for review."
+      ],
+      "label": "sourced"
+    }
+  ],
+  "blockers": [
+    {
+      "problem": "OAuth app exceeds 2,000 access token requests per hour.",
+      "what_to_do": "Further token generation requests are temporarily blocked, which can cause outages. Cache tokens and avoid repeatedly signing in users.",
+      "source_id": "S5",
+      "quotes": [
+        "OAuth apps are subject to a rate limit of 2,000 access token requests per hour. If your application exceeds this limit, further requests to generate new access tokens will be temporarily blocked"
+      ],
+      "label": "sourced"
+    },
+    {
+      "problem": "Hitting the 10-token or 10-sign-in-per-hour limit for a single user/app/scope combination.",
+      "what_to_do": "Creating more than 10 tokens for the same user and scopes revokes an existing token. Signing in a user 10 times within an hour triggers a re-authorization prompt. Cache tokens and fix any redirect loops.",
+      "source_id": "S3",
+      "quotes": [
+        "There is a limit of ten tokens that are issued per user/application/scope combination, and a rate limit of ten tokens created per hour.",
+        "Instead, it will trigger a re-authorization prompt within the browser, asking the user to double check the permissions they're granting your app."
+      ],
+      "label": "sourced"
+    },
+    {
+      "problem": "Organization uses OAuth app access restrictions.",
+      "what_to_do": "Without organization owner approval, your app can only access the organization's public resources. Have the user request approval from an organization owner (if app access requests are enabled in Member privileges).",
+      "source_id": "S3",
+      "quotes": [
+        "If the organization does not approve the application, then the application will only be able to access the organization's public resources."
+      ],
+      "label": "sourced"
+    },
+    {
+      "problem": "User cannot see resources in an organization that uses SAML SSO.",
+      "what_to_do": "Instruct the user to establish an active SAML session for that organization (and revoke/reauthorize the app if needed) before retrying.",
+      "source_id": "S3",
+      "quotes": [
+        "you must have an active SAML session for each organization each time you authorize an OAuth app."
+      ],
+      "label": "sourced"
+    },
+    {
+      "problem": "User sees 'This account is flagged, and therefore cannot authorize a third party application'.",
+      "what_to_do": "The account has a restriction or is under review. Retrying the OAuth flow will not fix it; direct the user to GitHub Appeal and Reinstatement.",
+      "source_id": "S3",
+      "quotes": [
+        "Retrying the authorization flow won't resolve the error while the restriction remains. For next steps, see GitHub Appeal and Reinstatement."
+      ],
+      "label": "sourced"
+    }
+  ],
+  "next_action": "Log in to https://github.com/settings/developers, decide whether to register an OAuth App or a GitHub App, and create the app registration with your Callback URL.",
+  "open_questions": [
+    "Exact GitHub Marketplace review wait time and onboarding requirements are not stated in the sources.",
+    "Whether any cost applies to registering an OAuth app or listing on GitHub Marketplace is not stated in the sources.",
+    "The exact REST/GraphQL primary and secondary rate limit numbers for OAuth apps are linked out rather than stated in the provided sources."
+  ],
+  "corrections": [],
+  "slug": "github",
+  "query": "GitHub",
+  "generated_at": "2026-12-22T17:28:08.161Z",
+  "model": "gemini-4-helium",
+  "tests": [
+    {
+      "id": "T1",
+      "url": "https://github.com/.well-known/oauth-authorization-server",
+      "result": "No OAuth discovery data found on github.com, docs.github.com. Endpoints must be taken from the docs."
+    },
+    {
+      "id": "T2",
+      "url": "https://github.com/settings/developers",
+      "result": "The developer portal link redirects to a sign-in page, so a human must log in here."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://docs.github.com/api/article?pathname=%2Fen%2Fenterprise-cloud%40latest%2Fapps%2Fcreating-github-apps%2Fauthenticating-with-a-github-app%2Fgenerating-a-user-access-token-for-a-github-app",
+      "title": "https://docs.github.com/api/article?pathname=%2Fen%2Fenterprise-cloud%40latest%2Fapps%2Fcreating-github-apps%2Fauthenticating-with-a-github-app%2Fgenerating-a-user-access-token-for-a-github-app",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S2",
+      "url": "https://docs.github.com/api/article/body?pathname=%2Fen%2Fapps%2Fcreating-github-apps%2Fauthenticating-with-a-github-app%2Fgenerating-a-user-access-token-for-a-github-app",
+      "title": "https://docs.github.com/api/article/body?pathname=%2Fen%2Fapps%2Fcreating-github-apps%2Fauthenticating-with-a-github-app%2Fgenerating-a-user-access-token-for-a-github-app",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S3",
+      "url": "https://docs.github.com/api/article?pathname=%2Fen%2Fapps%2Foauth-apps%2Fusing-oauth-apps%2Fauthorizing-oauth-apps",
+      "title": "https://docs.github.com/api/article?pathname=%2Fen%2Fapps%2Foauth-apps%2Fusing-oauth-apps%2Fauthorizing-oauth-apps",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S4",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps?ref=blog.langchain.dev",
+      "title": "Scopes for OAuth apps - GitHub Docs",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S5",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/rate-limits-for-oauth-apps#about-rate-limits-for-oauth-apps",
+      "title": "Rate limits for OAuth apps - GitHub Docs",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S6",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/best-practices-for-creating-an-oauth-app#verify-a-users-access-to-your-app",
+      "title": "Best practices for creating an OAuth app - GitHub Docs",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S7",
+      "url": "https://docs.github.com/api/article?pathname=%2Fen%2Forganizations%2Fmanaging-programmatic-access-to-your-organization%2Flimiting-oauth-app-and-github-app-access-requests-and-installations",
+      "title": "https://docs.github.com/api/article?pathname=%2Fen%2Forganizations%2Fmanaging-programmatic-access-to-your-organization%2Flimiting-oauth-app-and-github-app-access-requests-and-installations",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S8",
+      "url": "https://docs.github.com/api/article/body?pathname=%2Fen%2Fapps%2Fgithub-marketplace%2Flisting-an-app-on-github-marketplace%2Fdrafting-a-listing-for-your-app",
+      "title": "https://docs.github.com/api/article/body?pathname=%2Fen%2Fapps%2Fgithub-marketplace%2Flisting-an-app-on-github-marketplace%2Fdrafting-a-listing-for-your-app",
+      "official": true,
+      "depth": "full page"
+    }
+  ]
+}

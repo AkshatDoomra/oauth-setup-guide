@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-22",
+  "reached": "a working sign-in and Gmail API call with the restricted gmail.readonly scope, in Testing mode with one test user.",
+  "observations": [
+    "In Testing mode Google issued a refresh token with a stated lifetime of 604,799 seconds (7 days). Users would have to reconnect about once a week, so Testing mode suits development but not a launch.",
+    "Before verification the console caps the app at 100 users, counted over its whole lifetime. In Testing mode only the test users you add can sign in.",
+    "The restricted scope worked for a test user without any review. Submitting for verification and the security assessment were not attempted.",
+    "A personal Google account cannot choose the Internal audience. That needs Google Workspace, so External was the only option.",
+    "After the project was created, the console opened a different existing project. Check the project name at the top before each step.",
+    "The consent screen is saved only after you click Create at the bottom. The Continue button inside the last step does not save it, and leaving the page loses the form.",
+    "The Publish app button stays disabled until the Branding page is complete.",
+    "The client form has a \"Use this client for an AI-powered agent\" option. It was left off, so its effect was not tested.",
+    "The console warns that settings can take 5 minutes to a few hours to apply. Here the new client worked within minutes.",
+    "http://localhost was accepted as a redirect address, and PKCE (S256) worked.",
+    "An agent did most of the console work. A person had to accept Google's API user data policy, copy the client secret and approve access."
+  ],
+  "facts": {
+    "cost": "Creating the project, enabling the Gmail API and testing were free, with no billing account requested. The cost of a security assessment was not checked."
+  }
+}

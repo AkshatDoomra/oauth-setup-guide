@@ -1,0 +1,337 @@
+{
+  "app_name": "Slack",
+  "supports_oauth": "yes",
+  "summary": "Slack supports OAuth 2.0 (v2 flow) for workspace installations and acting on behalf of bots or users. Outside workspaces can connect as soon as you enable unlisted distribution. Slack expects apps sold commercially to be listed in its Marketplace, and limits message reading until they are.",
+  "difficulty": "easy",
+  "difficulty_reason": "The OAuth 2.0 v2 flow is standard, the developer portal loads without signing in, and unlisted public distribution can be enabled with a toggle without waiting for a review.",
+  "hands_on_time": "1-2 hours (estimate)",
+  "approval_wait": {
+    "text": "No review is required to enable unlisted public distribution. If you submit for Slack Marketplace listing, functional review generally takes up to 10 weeks for new submissions and 6 weeks for updates to published apps.",
+    "source_id": "S3",
+    "quotes": [
+      "Feedback from this part of the review generally takes up to 10 weeks for new submissions and 6 weeks for published apps resubmitting changes (though we try to handle small changes like copy/URL edits much faster)."
+    ],
+    "label": "sourced"
+  },
+  "cost": {
+    "text": "Slack does not charge for Marketplace inclusion.",
+    "source_id": "S9",
+    "quotes": [
+      "Slack does not charge for Marketplace inclusion, so it is open to developers who meet Marketplace guidelines and submit for review."
+    ],
+    "label": "sourced"
+  },
+  "review_required": {
+    "text": "People outside your organization can connect before any review by enabling unlisted public distribution. In your app dashboard under Manage Distribution, complete the checklist and click Activate Public Distribution. No user cap before review is stated, though Slack Marketplace listing requires 10 or more active workspaces.",
+    "source_id": "S5",
+    "quotes": [
+      "Distributing your unlisted app is perfect for when you want to test out your app by running a pilot for early customers; however, apps intended for commercial distribution should be submitted and approved for listing in the Slack Marketplace.",
+      "Scroll to Share Your App with Other Workspaces within the Manage Distribution section.",
+      "Click Activate Public Distribution."
+    ],
+    "label": "sourced"
+  },
+  "requirements": [
+    {
+      "text": "A registered Slack app with a Client ID and Client Secret from the App Management dashboard.",
+      "source_id": "S2",
+      "quotes": [
+        "clientId: string. An application credential found on the Basic Information page of your app settings.",
+        "clientSecret: string. A secret value also found on the Basic Information page of your app settings."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "HTTPS (SSL) for all OAuth redirect URLs and app request URLs, with no anchor (#) in redirect URLs.",
+      "source_id": "S5",
+      "quotes": [
+        "Slack apps open to installation by other workspaces have additional security requirements. Your app must support SSL for all of the following URLs:"
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "For optional Slack Marketplace listing: installation on 10 or more active workspaces, test account credentials, and a short video demo.",
+      "source_id": "S3",
+      "quotes": [
+        "Your app has been installed on 10 or more active workspaces and the service has been tested on those workspaces in accordance with the above bullet.",
+        "A short video demo is required for new submissions and for updates that add functionality or scopes."
+      ],
+      "label": "sourced"
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "Use the V2 OAuth 2.0 flow (oauth/v2/authorize and oauth.v2.access), not the legacy v1 flow for classic apps that can no longer be created.",
+      "source_id": "S2",
+      "quotes": [
+        "Most apps use v2 since v1 was available for a Slack app model that can no longer be created."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Bot scopes use the scope= parameter and return a bot token, while user scopes use user_scope= and return a user token under authed_user.",
+      "source_id": "S6",
+      "quotes": [
+        "Bot scopes should be added as scope=, and user scopes should be added as user_scope=.",
+        "If you requested scopes for a user token, you'll find them with a user access token under the authed_user property."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Sign in with Slack (SIWS) user scopes cannot be mixed with non-SIWS scopes in the same OAuth flow; request them in separate flows.",
+      "source_id": "S6",
+      "quotes": [
+        "Sign in with Slack (SIWS)user scopes with non-Sign in with Slack scopes in the same OAuth flow",
+        "Each set of scopes must be requested in a separate OAuth flow."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "The team parameter is a hint, not a guarantee; if the user is signed in to another workspace, team is dropped without error, so confirm the target in the oauth.v2.access response.",
+      "source_id": "S6",
+      "quotes": [
+        "Treat team as a hint rather than a guarantee. Slack honors it when it can, and falls back to another workspace when it can't.",
+        "Both of the last two situations can end with the team parameter being dropped, so don't assume the value you sent is where the app ended up."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Scopes are additive across re-installations and cannot be removed from an existing token without revoking it.",
+      "source_id": "S6",
+      "quotes": [
+        "There is no way to remove scopes from an existing token without revoking it entirely."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Once your app is published in the Slack Marketplace, its live configuration is locked and cannot be updated without re-submitting for review.",
+      "source_id": "S3",
+      "quotes": [
+        "Once your app is published in the Slack Marketplace, the live version of your app is locked. This means that you will not be able to make any changes to your app’s configuration, features, or scopes without re-submitting the app for review."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Unlisted apps that are distributed commercially can call conversations.history and conversations.replies only once per minute, with at most 15 messages per call, until Slack approves them for the Marketplace. Internal apps are not affected.",
+      "label": "sourced",
+      "source_id": "S9",
+      "quotes": [
+        "This rate limit reduction will apply only to applications that are commercially distributed outside of the Marketplace (also called “unlisted” apps).",
+        "The new rate limits will be updated to allow 1 request per minute and will return a maximum of 15 objects per request."
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Create a Slack app and copy credentials",
+      "detail": "Open https://api.slack.com/apps, create a new Slack app, and copy your Client ID and Client Secret from the Basic Information page.",
+      "who": "you",
+      "source_id": "S2",
+      "quotes": [
+        "clientId: string. An application credential found on the Basic Information page of your app settings.",
+        "clientSecret: string. A secret value also found on the Basic Information page of your app settings."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Configure Redirect URL and scopes",
+      "detail": "In your app settings under OAuth & Permissions, add your HTTPS Redirect URL (without any # anchor) and configure your required or optional bot and user scopes.",
+      "who": "you",
+      "source_id": "S6",
+      "quotes": [
+        "Alternatively, you can configure a Redirect URL in the App Management page under OAuth & Permissions. A Redirect URL must also use HTTPS.",
+        "You can designate scopes as optional in two ways: via the app settings or the app manifest."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Build the authorization URL",
+      "detail": "Redirect users to https://slack.com/oauth/v2/authorize with client_id, comma-separated scope and/or user_scope, redirect_uri, and a unique state parameter.",
+      "who": "agent",
+      "source_id": "S6",
+      "quotes": [
+        "To request scopes, redirect Slack users to https://slack.com/oauth/v2/authorize.",
+        "Include both your app's client ID, which is found in the App Management page, and a comma-separated list of scopes, such as: scope=incoming-webhook,commands."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Handle the callback and exchange the code",
+      "detail": "Listen at your Redirect URL for code (expires in 10 minutes) and state, verify state, and call https://slack.com/api/oauth.v2.access with code, client_id, client_secret, and redirect_uri (if sent in the authorize step).",
+      "who": "agent",
+      "source_id": "S6",
+      "quotes": [
+        "Parse the HTTP request that lands at your Redirect URL for a code field. That's your temporary authorization code, which expires after ten minutes.",
+        "You'll do this by calling the oauth.v2.access method as follows:"
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Store tokens and workspace details",
+      "detail": "Store the returned bot access_token, authed_user.access_token (if user scopes were requested), and team.id or enterprise.id securely in your database.",
+      "who": "agent",
+      "source_id": "S6",
+      "quotes": [
+        "Once you complete your access call, Slack sends you an HTTP request response containing an access token.",
+        "For individual workspace installations, use the team.id field to see the workspace the app was installed on."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Enable unlisted public distribution",
+      "detail": "In your app dashboard under Manage Distribution -> Share Your App with Other Workspaces, complete the checklist and click Activate Public Distribution so outside workspaces can install your app.",
+      "who": "you",
+      "source_id": "S5",
+      "quotes": [
+        "Scroll to Share Your App with Other Workspaces within the Manage Distribution section.",
+        "Ensure all items in the supplied checklist are completed.",
+        "Click Activate Public Distribution."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Optional: Submit to the Slack Marketplace",
+      "detail": "Once your app is installed on 10 or more active workspaces, go to Submit to the Slack Marketplace in your app settings, provide test account credentials and a short video demo, and submit for review.",
+      "who": "you",
+      "source_id": "S3",
+      "quotes": [
+        "Your app submission (and subsequent updates to your app) happens from the Submit to the Slack Marketplace section of your app's configuration page.",
+        "A short video demo is required for new submissions and for updates that add functionality or scopes."
+      ],
+      "label": "sourced"
+    }
+  ],
+  "blockers": [
+    {
+      "problem": "bad_redirect_uri error during OAuth",
+      "what_to_do": "If multiple Redirect URLs are configured, send the exact same redirect_uri in both the Authorize and Access steps, and ensure it uses HTTPS and matches or is a subdirectory of a configured Redirect URL.",
+      "source_id": "S6",
+      "quotes": [
+        "When there are multiple Redirect URL values configured, the redirect_url parameter must be sent in both the Authorize and Access steps described below, and the parameter value must be the same for both steps — otherwise, you will encounter a bad_redirect_uri error:"
+      ],
+      "label": "sourced"
+    },
+    {
+      "problem": "Workspace admin approval blocks installation",
+      "what_to_do": "Some workspaces restrict installations to admins or only allow Marketplace-listed apps. Request only the minimum scopes needed so admins are more likely to approve, or submit to the Slack Marketplace.",
+      "source_id": "S5",
+      "quotes": [
+        "Some workspaces will restrict app installation so that only workspace administrators can provide authorization. Other workspaces may only allow the installation of apps officially listed in the Slack Marketplace."
+      ],
+      "label": "sourced"
+    },
+    {
+      "problem": "Blocked from submitting to the Slack Marketplace",
+      "what_to_do": "Ensure your app is installed and tested on 10 or more active workspaces (used in the past 28 days) before submitting.",
+      "source_id": "S3",
+      "quotes": [
+        "Please note: apps that do not meet this requirement will be blocked from submitting to the Marketplace (this does not apply to security & compliance partners working with our Discovery API)."
+      ],
+      "label": "sourced"
+    }
+  ],
+  "next_action": "Open https://api.slack.com/apps, create a Slack app, and copy your Client ID and Client Secret from Basic Information.",
+  "open_questions": [
+    "What does Slack charge (if anything) for app creation or Slack Marketplace listing?"
+  ],
+  "corrections": [
+    {
+      "about": "cost",
+      "before": "Not stated in the sources.",
+      "after": "Slack does not charge for Marketplace inclusion."
+    },
+    {
+      "about": "gotchas",
+      "before": "The new rate limits will be updated to allow 1 request per minute and will return a maximum of 15 objects per request.",
+      "after": "Unlisted apps that are distributed commercially can call conversations.history and conversations.replies only once per minute, with at most 15 messages per call, until Slack approves them for the Marketplace. Internal apps are not affected."
+    }
+  ],
+  "slug": "slack",
+  "query": "Slack",
+  "generated_at": "2026-12-22T17:30:31.099Z",
+  "model": "gemini-4-hydrogen",
+  "tests": [
+    {
+      "id": "T1",
+      "url": "https://slack.com/.well-known/openid-configuration",
+      "result": "Found OAuth discovery data: authorization endpoint https://slack.com/openid/connect/authorize; token endpoint https://slack.com/api/openid.connect.token; does not advertise dynamic client registration."
+    },
+    {
+      "id": "T2",
+      "url": "https://api.slack.com/apps",
+      "result": "The developer portal link loads without signing in."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://docs.slack.dev/legacy/legacy-authentication.md",
+      "title": "https://docs.slack.dev/legacy/legacy-authentication.md",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S2",
+      "url": "https://docs.slack.dev/tools/bolt-js/concepts/authenticating-oauth",
+      "title": "Authenticating with OAuth | Slack Developer Docs",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S3",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide#updating",
+      "title": "Slack Marketplace review process | Slack Developer Docs",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S4",
+      "url": "https://slack.com/blog/developers/slack-marketplace-review-process?from=privacy-at-slack",
+      "title": "FAQ: Slack’s Marketplace review process | Slack",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S5",
+      "url": "https://docs.slack.dev/app-management/distribution",
+      "title": "App lifecycle & distribution | Slack Developer Docs",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S6",
+      "url": "https://api.slack.com/authentication/oauth-v2",
+      "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S7",
+      "url": "https://api.slack.com/docs/oauth",
+      "title": "Legacy authentication | Slack Developer Docs",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S8",
+      "url": "https://api.slack.com/docs/oauth-scopes",
+      "title": "Legacy OAuth scopes | Slack Developer Docs",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S9",
+      "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps.md",
+      "title": "Rate limit changes for non-Marketplace apps",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S10",
+      "url": "https://slack.com/help/articles/360001537467-Guide-to-apps-in-Slack",
+      "title": "Guide to apps in Slack | Slack",
+      "official": true,
+      "depth": "full page"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Guides to setting up OAuth apps and getting them approved. Pick an app, or name any other and an agent researches it.">
+  <title>OAuth setup guides</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="stage home">
+    <canvas id="art" class="art" aria-hidden="true"></canvas>
+    <nav class="top wrap">
+      <a class="brand" href="/"><img src="/icon.svg" alt="" width="30" height="30">OAuth setup guides</a>
+      <div class="nav-links"><a href="#library-title">Library</a><a href="#how">How it works</a></div>
+    </nav>
+    <div class="wrap hero">
+      <h1>Know what OAuth approval takes before you build</h1>
+      <p class="lead">Name any app. You get the steps, the wait, the catches, and which parts an agent can do for you.</p>
+      <form id="form">
+        <label class="sr" for="app">App name or website</label>
+        <div class="field">
+          <input id="app" name="app" placeholder="App name or website, like linear.app" maxlength="100" autocomplete="off" required>
+          <kbd aria-hidden="true">/</kbd>
+          <button id="go" class="primary">Create guide</button>
+        </div>
+        <p id="hint" class="hint">Saved guides open straight away. A new one takes about 1 to 3 minutes.</p>
+      </form>
+      <section id="run" class="run glass" hidden>
+        <p class="run-head"><strong id="run-title"></strong> <span id="clock"></span></p>
+        <ol id="progress" aria-live="polite"></ol>
+      </section>
+      <div id="sample"></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section>
+      <div class="section-head">
+        <h2 id="library-title">Guide library</h2>
+        <div id="levels" class="levels" role="group" aria-label="Filter by difficulty"></div>
+      </div>
+      <ul id="library" class="library"><li class="empty">Loading guides…</li></ul>
+    </section>
+    <section class="own">
+      <div>
+        <h2>Do you need your own OAuth app?</h2>
+        <p class="sub">An OAuth app is your registration with a provider such as Google or Slack. It is what lets their users say yes to your product, and what the provider reviews.</p>
+        <ol class="chain" aria-label="How a user's account gets connected">
+          <li><strong>Your agent</strong><span>asks for access</span></li>
+          <li><strong>Your OAuth app</strong><span>registered with the provider</span></li>
+          <li><strong>Your user's account</strong><span>connected after they approve</span></li>
+        </ol>
+      </div>
+      <div class="choice">
+        <div><h3>Maybe not yet</h3><p>Composio runs shared OAuth apps for many popular services. If yours is covered, you can connect test users today without registering anything.</p></div>
+        <div><h3>Yes, when</h3><ul class="notes"><li>users should see your name on the consent screen</li><li>you need permissions the shared app does not request</li><li>you expect high volume and want your own rate limits</li><li>the service has no shared app</li></ul></div>
+        <p><a href="https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app" target="_blank" rel="noopener noreferrer">Composio's comparison of the two</a></p>
+      </div>
+    </section>
+    <section id="how">
+      <h2>Answers you can check</h2>
+      <p class="sub">Every claim in a guide shows what stands behind it.</p>
+      <div id="proof" class="tiles"></div>
+    </section>
+  </main>
+  <footer class="wrap">Guides are written by an AI agent. Check the provider's own pages before you rely on one.</footer>
+  <script type="module" src="/home.js"></script>
+</body>
+</html>

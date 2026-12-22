@@ -1,0 +1,317 @@
+{
+  "app_name": "Box",
+  "supports_oauth": "yes",
+  "summary": "Box supports standard OAuth 2.0 for server-side web apps via a Platform App with the User authentication type. Setup is straightforward in the Box Developer Console, and free developer accounts auto-authorize apps on creation, though enterprise admins may need to enable unpublished apps before users can connect.",
+  "difficulty": "easy",
+  "difficulty_reason": "Box provides standard OAuth 2.0 with PKCE (S256), clear Developer Console setup steps, and automatic authorization on free developer accounts. The main friction is enterprise admin enablement for unpublished apps and Box review if you publish to the marketplace.",
+  "hands_on_time": "1-2 hours (estimate)",
+  "approval_wait": {
+    "text": "None for a free developer account. Authorization is automatic when the app is created. In an enterprise account a Box Admin must approve the app, and no timeline is given.",
+    "source_id": "S7",
+    "quotes": [
+      "For free developer accounts, authorization happens automatically when the app is created.",
+      "For enterprise accounts, a Box Admin must approve the application."
+    ],
+    "label": "sourced"
+  },
+  "cost": {
+    "text": "Not stated in the sources for general OAuth apps. A free developer account is available, though product availability depends on your Box plan and enterprise entitlements, and Box AI Platform API endpoints require Enterprise Plus.",
+    "source_id": "S4",
+    "quotes": [
+      "Product availability depends on your Box plan and enterprise entitlements.",
+      "Not every product is included on the free developer plan."
+    ],
+    "label": "sourced"
+  },
+  "review_required": {
+    "text": "The sources do not state whether users outside your own organisation can connect to an unpublished OAuth 2.0 app before Box marketplace review. Within an enterprise, unpublished OAuth 2.0 apps may require enablement by a Box Admin or Co-Admin if 'Disable unpublished apps by default' is turned on. To list your app for other enterprises in Box Integrations, you must submit it for approval in the Developer Console.",
+    "source_id": "S7",
+    "quotes": [
+      "Unpublished applications using OAuth 2.0 authentication may require enablement by a Box Admin or Co-Admin if they are inactive by default.",
+      "When the enterprise setting **Disable unpublished apps by default** is turned on, a Box Admin or Co-Admin must enable OAuth 2.0 apps."
+    ],
+    "label": "sourced"
+  },
+  "requirements": [
+    {
+      "text": "A Box enterprise account with access to the Developer Console, or a free Box developer account.",
+      "source_id": "S6",
+      "quotes": [
+        "ensure you have access to the",
+        "from your Box enterprise account. Alternatively, you may sign up for a",
+        "developer account"
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "At least one valid HTTPS redirect URI (HTTP is permitted only for localhost or loopback addresses).",
+      "source_id": "S6",
+      "quotes": [
+        "These must be valid URIs that are HTTPS, or a less secure HTTP for localhost or loopback address.",
+        "We do not permit duplicate URIs to be saved."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "A production-ready app using OAuth 2.0 if you want to publish it to the Box Integrations listing.",
+      "source_id": "S4",
+      "quotes": [
+        "To publish, make sure your app is production-ready and uses OAuth 2.0.",
+        "Submit it for approval in the Developer Console"
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Enterprise Plus plan, the appropriate Box AI scope, and Box AI enabled if you plan to call Box AI Platform API endpoints.",
+      "source_id": "S1",
+      "quotes": [
+        "In order to use the Box AI Platform API endpoints, you must be an Enterprise Plus customer.",
+        "You must have an application created in the developer console with the appropriate Box AI scope, and your Box instance must have Box AI enabled."
+      ],
+      "label": "sourced"
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "Box also offers Server Platform Apps (using JWT or Client Credentials Grant) for backend services without user login, and Web App Integrations for apps that run inside the Box UI. Prefer User (OAuth 2.0) when connecting individual user accounts.",
+      "source_id": "S4",
+      "quotes": [
+        "**User** — for user-facing apps (OAuth 2.0)",
+        "**Server** — for backend services using Client Credentials Grant or JWT"
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Box does not advertise dynamic client registration in its OAuth discovery metadata, so you must register the app manually in the Developer Console.",
+      "source_id": "T1",
+      "quotes": [],
+      "label": "tested"
+    },
+    {
+      "text": "The refresh token continues to work if you use the application every sixty days.",
+      "source_id": "S1",
+      "quotes": [
+        "If you use the application every sixty days, the refresh token will continue to work."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Authorization and enablement are separate admin actions in the Admin Console. An app can be authorized and still show as disabled.",
+      "source_id": "S7",
+      "quotes": [
+        "Authorization and enablement are separate admin actions. An app can be authorized and still show a disabled status."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "When your app's scopes or access level change, it must be re-authorized for the changes to take effect.",
+      "source_id": "S7",
+      "quotes": [
+        "When an application's scopes or access level change, the application must be re-authorized for the changes to take effect."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "If all API requests are made server-side, you can skip configuring CORS domains.",
+      "source_id": "S6",
+      "quotes": [
+        "If all requests will be made from server-side code, you may skip this section."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "The developer portal link https://developer.box.com/developer-console/ returned HTTP 404 to an automated request; use https://app.box.com/developers/console instead.",
+      "source_id": "T2",
+      "quotes": [],
+      "label": "tested"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Create a Box account or sign in",
+      "detail": "Sign in to your Box enterprise account with access to the Developer Console, or sign up for a free Box developer account at https://account.box.com/signup/n/developer.",
+      "who": "you",
+      "source_id": "S6",
+      "quotes": [
+        "Log into Box and go to the",
+        "Alternatively, you may sign up for a",
+        "developer account"
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Create an OAuth 2.0 Platform App",
+      "detail": "Open the Box Developer Console (https://app.box.com/developers/console), select New App, choose User as the app type (for OAuth 2.0), and select Create.",
+      "who": "you",
+      "source_id": "S6",
+      "quotes": [
+        "Select **User** as the app type."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Configure Redirect URI and Application Scopes",
+      "detail": "On the Configuration tab, add your server callback URL under OAuth 2.0 Redirect URI (must be HTTPS, or HTTP for localhost/loopback; no duplicates). Then select the Application Scopes your app needs and save changes.",
+      "who": "you",
+      "source_id": "S6",
+      "quotes": [
+        "You can configure these under the OAuth 2.0 Redirect URI section on the Configuration page in the developer console.",
+        "Scopes define what permissions your application has in order to access data."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Copy Client ID and Client Secret",
+      "detail": "On the Configuration tab under OAuth 2.0 Credentials, copy the Client ID and Client Secret and store them securely as environment variables for your server.",
+      "who": "you",
+      "source_id": "S8",
+      "quotes": [
+        "Navigate to the configuration tab for the application to copy the `client_id` and `client_secret` values."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Implement the OAuth 2.0 authorization flow",
+      "detail": "Build the authorization URL using https://account.box.com/api/oauth2/authorize with client_id, response_type=code, and your registered redirect_uri (plus optional state and PKCE S256). Handle the callback to receive the short-lived authorization code, exchange it with your client_secret at https://api.box.com/oauth2/token for an access token and refresh token, and store/refresh tokens.",
+      "who": "agent",
+      "source_id": "",
+      "quotes": [],
+      "label": "unverified"
+    },
+    {
+      "title": "Handle enterprise admin enablement (if applicable)",
+      "detail": "Free developer accounts are auto-authorized. In an enterprise with 'Disable unpublished apps by default' enabled, submit the app from the Enablement (or Authorization) tab in the Developer Console, or send the Client ID to a Box Admin/Co-Admin to add and enable under Admin Console > Platform > Platform Apps > Add.",
+      "who": "you",
+      "source_id": "S7",
+      "quotes": [
+        "Navigate to the **Enablement** tab for your application in the",
+        "When the enterprise setting **Disable unpublished apps by default** is turned on, a Box Admin or Co-Admin must enable OAuth 2.0 apps."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Submit for Box Integrations approval (to publish for other enterprises)",
+      "detail": "When your app is production-ready, go to the Developer Console, select Apps, select Submit for Approval, fill out the form, and select Submit.",
+      "who": "both",
+      "source_id": "S4",
+      "quotes": [
+        "2. Select **Submit for Approval**.",
+        "3. Fill out the form and select **Submit**."
+      ],
+      "label": "sourced"
+    }
+  ],
+  "blockers": [
+    {
+      "problem": "redirect_uri_mismatch error during OAuth redirect",
+      "what_to_do": "Ensure the redirect_uri parameter sent in the authorization URL is an exact match (scheme, domain, path, and query parameters) to one of the URIs saved under OAuth 2.0 Redirect URI in the Developer Console. Localhost and loopback addresses allow any port.",
+      "source_id": "S8",
+      "quotes": [
+        "if the `redirect_uri` parameter in the authorization URL does not match one of the URIs configured for your app, the user will see a `redirect_uri_mismatch` error."
+      ],
+      "label": "sourced"
+    },
+    {
+      "problem": "Unpublished OAuth 2.0 app is blocked or disabled in an enterprise",
+      "what_to_do": "Have a Box Admin or Co-Admin enable the app in Admin Console > Platform > Platform Apps by submitting it from the Developer Console or giving them the Client ID. You may need to justify the requested scopes.",
+      "source_id": "S3",
+      "quotes": [
+        "If the administrator has any questions, the responsibility of justifying the requested scopes falls to the developer of the application."
+      ],
+      "label": "sourced"
+    },
+    {
+      "problem": "Enterprise reaches the 10,000 authorized custom app limit",
+      "what_to_do": "Contact Box Support to request an increase in the authorized custom app limit.",
+      "source_id": "S7",
+      "quotes": [
+        "When a new enterprise is created, it can authorize up to 10,000 custom apps.",
+        "to request an increase."
+      ],
+      "label": "sourced"
+    }
+  ],
+  "next_action": "Open https://app.box.com/developers/console, sign in (or create a free Box developer account), and create a new Platform App with the User (OAuth 2.0) app type.",
+  "open_questions": [
+    "Can users outside the developer's own organisation connect to an unpublished OAuth 2.0 app before Box marketplace review?",
+    "Are there any user caps or lower rate limits on unpublished OAuth 2.0 apps before review?",
+    "How long does Box take to review and approve a marketplace listing submission?",
+    "Do specific OAuth scopes trigger an extra security assessment or review during Box marketplace approval?",
+    "What is the exact access token lifetime (only the sixty-day refresh token activity window is stated in S1)?"
+  ],
+  "corrections": [],
+  "slug": "box",
+  "query": "Box",
+  "generated_at": "2026-12-22T17:28:32.461Z",
+  "model": "gemini-4-helium",
+  "tests": [
+    {
+      "id": "T1",
+      "url": "https://account.box.com/.well-known/oauth-authorization-server",
+      "result": "Found OAuth discovery data: authorization endpoint https://account.box.com/api/oauth2/authorize; token endpoint https://api.box.com/oauth2/token; does not advertise dynamic client registration; PKCE methods: S256."
+    },
+    {
+      "id": "T2",
+      "url": "https://developer.box.com/developer-console/",
+      "result": "The developer portal link returned HTTP 404 to an automated request."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://blog.box.com/demo-box-pinecone",
+      "title": "[Demo] Box + Pinecone | Box Blog",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S2",
+      "url": "https://developer.box.com/guides/authentication/oauth2",
+      "title": "OAuth 2.0 authentication - Box Dev Docs",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S3",
+      "url": "https://docs.box.com/en/box-platform/authorizing-platform-applications-in-sandbox-and-production-environments",
+      "title": "Understanding Requests to Authorize or Allow Applications",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S4",
+      "url": "https://developer.box.com/guides/getting-started/publish-app",
+      "title": "Plan your integration - Box Dev Docs",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S5",
+      "url": "https://developer.box.com/guides/authorization/limited-access-approval",
+      "title": "Limited Access App Approval - Box Dev Docs",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S6",
+      "url": "https://developer.box.com/guides/authentication/oauth2/oauth2-setup",
+      "title": "Setup with OAuth 2.0 - Box Developer Documentation",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S7",
+      "url": "https://developer.box.com/guides/authorization/platform-app-approval.md",
+      "title": "https://developer.box.com/guides/authorization/platform-app-approval.md",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S8",
+      "url": "https://developer.box.com/guides/authentication/oauth2/without-sdk",
+      "title": "OAuth 2.0 without SDKs - Box Dev Docs",
+      "official": true,
+      "depth": "full page"
+    }
+  ]
+}

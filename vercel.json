@@ -1,0 +1,6 @@
+{
+  "rewrites": [{ "source": "/g/:slug", "destination": "/api/page?slug=:slug" }],
+  "functions": {
+    "api/*.js": { "includeFiles": "{data/**,public/guide.html}", "maxDuration": 300 }
+  }
+}

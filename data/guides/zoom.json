@@ -1,0 +1,261 @@
+{
+  "app_name": "Zoom",
+  "supports_oauth": "yes",
+  "summary": "Zoom uses an OAuth 2.0 flow for 'General apps' to access user data or join meetings as an assistant. For AI agents joining meetings, a specific 'OBF' token must be retrieved using the OAuth access token to associate the agent with the user in the participant list.",
+  "difficulty": "hard",
+  "difficulty_reason": "While basic setup is standard, sharing an app with external users before full marketplace publication requires an approved 'Beta' status with extensive security documentation, including SAST/DAST scans and pen-test summaries.",
+  "hands_on_time": "3-5 hours (estimate)",
+  "approval_wait": {
+    "text": "5 business days for initial submission response; 3-4 business days for beta sharing requests.",
+    "source_id": "S2",
+    "quotes": [
+      "The app review submission response time is within 5 business days."
+    ],
+    "label": "sourced"
+  },
+  "cost": {
+    "text": "Not stated in the sources",
+    "source_id": "",
+    "quotes": [],
+    "label": "unverified"
+  },
+  "review_required": {
+    "text": "Yes for external users. Internal users on your own account can connect without review. External users (even for private beta testing) require an approved sharing request.",
+    "source_id": "S7",
+    "quotes": [
+      "You must get approval from Zoom to share the authorization URL outside your account."
+    ],
+    "label": "sourced"
+  },
+  "requirements": [
+    {
+      "text": "Zoom Account with 'Zoom for developers' role permissions.",
+      "source_id": "S3",
+      "quotes": [
+        "You are either the Zoom account owner, account admin, or have been assigned the Zoom for developers role."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Secure Software Development Lifecycle (SSDLC) documentation and Static and Dynamic Application Security Testing (SAST/DAST) scan results are required.",
+      "source_id": "S7",
+      "quotes": [
+        "Secure Software Development Lifecycle (SSDLC) documentation.",
+        "Static Application Security Testing (SAST) scan results.",
+        "Dynamic Application Security Testing (DAST) scan results."
+      ],
+      "label": "sourced"
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "Meeting SDK apps now require a specific 'OBF' token and the 'user:read:token' scope to join meetings on a user's behalf.",
+      "source_id": "S1",
+      "quotes": [
+        "Accessing a user's OBF token requires the user:read:token scope."
+      ],
+      "label": "sourced"
+    },
+    {
+      "text": "Beta authorization URLs expire after 4 weeks and are capped at 100 additions for user-level apps.",
+      "source_id": "S7",
+      "quotes": [
+        "Once approved, an authorization URL is permitted to be shared for a standard duration of 4 weeks.",
+        "The maximum number of additions for a private user-level application is 100."
+      ],
+      "label": "sourced"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Create General App",
+      "detail": "Go to the Zoom App Marketplace, click 'Develop' -> 'Build an app', select 'General app' and click 'Create'.",
+      "who": "you",
+      "source_id": "S3",
+      "quotes": [
+        "On the app creation screen, select General app and click Create."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Configure Scopes and Redirects",
+      "detail": "In 'Basic Info', set the 'OAuth redirect URL'. Under 'Scopes', add necessary permissions. For meeting assistants, ensure 'user:read:token' is added.",
+      "who": "you",
+      "source_id": "S1",
+      "quotes": [
+        "Must add the user:read:token scope in the App Marketplace and reauthorize the app to receive the OBF token."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Implement Authorization Flow",
+      "detail": "Construct the URL: https://zoom.us/oauth/authorize?response_type=code&client_id={ID}&redirect_uri={URI}. Capture the code on the callback.",
+      "who": "agent",
+      "source_id": "S4",
+      "quotes": [
+        "Your application should capture this authorization code from the redirect request and exchange it for an access_token."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Exchange Code and Store Tokens",
+      "detail": "POST to https://zoom.us/oauth/token with 'grant_type=authorization_code'. Use Basic Auth header with Base64 encoded ClientID:Secret. Store the access_token and refresh_token.",
+      "who": "agent",
+      "source_id": "S4",
+      "quotes": [],
+      "label": "cited"
+    },
+    {
+      "title": "Retrieve OBF Token (for AI agents)",
+      "detail": "Call GET https://api.zoom.us/v2/users/me/token?type=onbehalf using the access token to get the token needed for the Meeting SDK.",
+      "who": "agent",
+      "source_id": "S1",
+      "quotes": [
+        "Use the user's access token to authorize a request for an OBF token via the REST API."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Request Beta Sharing (for external testing)",
+      "detail": "In the app dashboard under 'Production' -> 'Beta Test', fill in security documentation and click 'Request to Share' to allow external users to connect.",
+      "who": "you",
+      "source_id": "S7",
+      "quotes": [
+        "To share the authorization URL with users outside of your developer account, select Request to Share."
+      ],
+      "label": "sourced"
+    },
+    {
+      "title": "Submit for Review (if public)",
+      "detail": "If releasing to the public, complete the submission checklist, verify your domains, and submit via the 'App Submission' tab in your app's dashboard.",
+      "who": "you",
+      "source_id": "S10",
+      "quotes": [
+        "To submit your app for review, go to your app's build flow App Submission page.",
+        "We perform a one-time verification to make sure that the domain where you receive Zoom callbacks is owned by you."
+      ],
+      "label": "sourced"
+    }
+  ],
+  "blockers": [
+    {
+      "problem": "Meeting join failure if the authorizing user is not in the meeting.",
+      "what_to_do": "Implement retry logic to wait 1-5 seconds and attempt the join again.",
+      "source_id": "S1",
+      "quotes": [
+        "If the SDK app receives a join failure error, it indicates that the authorizing user has not yet entered the meeting",
+        "Your app must automatically retry the join attempt after 1-5 second waiting period"
+      ],
+      "label": "sourced"
+    },
+    {
+      "problem": "Strict security documentation requirements for external beta testing.",
+      "what_to_do": "Prepare SSDLC, SAST/DAST scan results, and a Privacy Policy before requesting to share the app.",
+      "source_id": "S7",
+      "quotes": [
+        "ensure that you have completed all required information in the Technical Design section and submitted the required supporting security documentation."
+      ],
+      "label": "sourced"
+    }
+  ],
+  "next_action": "Create a 'General app' in the Zoom Marketplace and configure your development redirect URL.",
+  "open_questions": [
+    "What are the specific 'OWASP Top 10' manual tests conducted during the Zoom security review?",
+    "Is there a cost associated with the required third-party security artifacts (like penetration tests) for Zoom marketplace approval?"
+  ],
+  "corrections": [
+    {
+      "about": "requirements",
+      "before": "Secure Software Development Lifecycle (SSDLC) and scan results for external sharing.",
+      "after": "Secure Software Development Lifecycle (SSDLC) documentation and Static and Dynamic Application Security Testing (SAST/DAST) scan results are required."
+    }
+  ],
+  "slug": "zoom",
+  "query": "zoom.us",
+  "generated_at": "2026-12-22T17:33:05.170Z",
+  "model": "gemini-3-flash-preview",
+  "tests": [
+    {
+      "id": "T1",
+      "url": "https://zoom.us/.well-known/oauth-authorization-server",
+      "result": "Found OAuth discovery data: authorization endpoint https://zoom.us/oauth/authorize; token endpoint https://zoom.us/oauth/token; does not advertise dynamic client registration; PKCE methods: S256."
+    },
+    {
+      "id": "T2",
+      "url": "https://marketplace.zoom.us/",
+      "result": "The developer portal link loads without signing in."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://developers.zoom.us/blog/transition-to-obf-token-meetingsdk-apps?ampDeviceId=65d19539-20af-482f-905b-6445a2091d49&ampSessionId=undefined",
+      "title": "Transitioning to On Behalf Of (OBF) tokens in Meeting SDK apps - Zoom Developer Blog",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S2",
+      "url": "https://developers.zoom.us/blog/how-long-does-app-review-take",
+      "title": "How long does the App Review Process take? - Zoom Developer Blog",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S3",
+      "url": "https://developers.zoom.us/docs/integrations/create",
+      "title": "Create an OAuth app - Integrations - Zoom Developer Docs",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S4",
+      "url": "https://developers.zoom.us/docs/integrations/oauth",
+      "title": "OAuth 2.0 - Integrations - Zoom Developer Docs",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S5",
+      "url": "https://developers.zoom.us/docs/integrations/oauth-scopes-overview",
+      "title": "Integrations - OAuth scopes - Integrations - Zoom Developer Docs",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S6",
+      "url": "https://developers.zoom.us/docs/distribute/app-review-process",
+      "title": "App Review Process - Distribute - Zoom Developer Docs",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S7",
+      "url": "https://developers.zoom.us/docs/distribute/sharing-private-and-beta-apps",
+      "title": "Sharing Private and Beta Apps - Distribute - Zoom Developer Docs",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S8",
+      "url": "https://developers.zoom.us/docs/distribute.md",
+      "title": "https://developers.zoom.us/docs/distribute.md",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S9",
+      "url": "https://godevelopers.zoom.us/docs/distribute/app-review-process.md",
+      "title": "https://godevelopers.zoom.us/docs/distribute/app-review-process.md",
+      "official": true,
+      "depth": "full page"
+    },
+    {
+      "id": "S10",
+      "url": "https://developers.zoom.us/docs/build-flow/submitting-apps-for-review",
+      "title": "Submit apps for review - Build Flow - Zoom Developer Docs",
+      "official": true,
+      "depth": "full page"
+    }
+  ]
+}
