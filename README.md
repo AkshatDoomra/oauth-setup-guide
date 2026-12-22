@@ -2,6 +2,8 @@
 
 Type an app name or website and get a shareable guide to creating its OAuth app and getting it approved: how hard it is, how long approval takes, each step in order, and which steps an agent can do for you.
 
+**Live app:** https://oauth-setup-guide-eight.vercel.app
+
 ## The problem
 
 To let users connect an app such as Gmail or Slack, a developer often has to register their own OAuth app with that provider. The code is rarely the hard part. The surprises are: a six-week review, a security assessment, a cap on unreviewed apps. They are spread across many pages, and developers often find them after they have started building.
@@ -94,7 +96,7 @@ Use `cp` instead of `copy` on Mac or Linux. Paste your two keys into `.env`, the
 
 ### Deploy to Vercel
 
-Import the project and add `GEMINI_API_KEY` and `TAVILY_API_KEY` as environment variables. Connect a **public** Blob store so new guides are kept. Without it they are lost when the server restarts.
+Import the project, choose the **Other** preset, and add `GEMINI_API_KEY` and `TAVILY_API_KEY` as environment variables. Connect a **public** Blob store so new guides are kept. Without it they are lost when the server restarts.
 
 ### Record a hands-on test
 

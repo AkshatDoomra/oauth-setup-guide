@@ -7,6 +7,8 @@ export default async function handler(req, res) {
   try {
     const body = slug ? await getGuide(slug) : await listGuides();
     res.statusCode = body ? 200 : 404;
+    // Visitors share one copy of the list for five minutes, so most visits do not touch storage.
+    if (!slug) res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=600');
     res.end(JSON.stringify(body || { error: 'No guide with that name yet.' }));
   } catch (e) {
     console.error(e);
